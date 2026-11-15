@@ -62,7 +62,15 @@ export default function MyTasksPage() {
                   <h4 style={{ fontSize: '1rem', fontWeight: 600 }}>{t.title}</h4>
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                  From Meeting: <strong>{t.meeting_title}</strong> • Due Date: <strong>{t.due_date}</strong>
+                  From Meeting: <strong>{t.meeting_title}</strong> • Due Date:{' '}
+                  <strong>
+                    {new Date(t.due_date).toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                      timeZone: 'UTC'
+                    })}
+                  </strong>
                 </div>
               </div>
 
