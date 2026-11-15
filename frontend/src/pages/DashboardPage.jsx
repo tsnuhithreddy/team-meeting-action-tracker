@@ -153,7 +153,12 @@ export default function DashboardPage({ setActiveTab }) {
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{m.title}</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.2rem' }}>
-                      📅 {m.meeting_date} • 🕒 {m.start_time} - {m.end_time}
+                      📅 {new Date(m.meeting_date).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        timeZone: 'UTC'
+                      })} • 🕒 {m.start_time} - {m.end_time}
                     </div>
                   </div>
                   <span className="badge badge-priority-MEDIUM">Scheduled</span>
