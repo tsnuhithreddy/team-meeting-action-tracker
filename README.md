@@ -4,7 +4,7 @@ A full-stack team collaboration application that turns meeting discussions into 
 
 Built using React, Node.js, Express.js, and MySQL, with JWT authentication, role-based access control, automated backend testing, GitHub Actions CI, and Docker-based deployment on AWS EC2.
 
-**Live Demo:** http://13.207.117.100
+**Live Demo:** http://13.207.117.100 (hosted on a free-tier AWS instance, so it may occasionally be offline)
 
 **Repository:** https://github.com/tsnuhithreddy/team-meeting-action-tracker
 
@@ -24,7 +24,7 @@ Built using React, Node.js, Express.js, and MySQL, with JWT authentication, role
 - **Activity Logging:** Maintain an audit trail of important actions and state changes.
 - **User Management:** Admins can create and deactivate user accounts.
 - **Immediate Token Revocation:** Deactivated users lose access on their next API request, even if they have an existing JWT.
-- **API Documentation:** Interactive Swagger documentation available at `/api-docs`.
+- **API Documentation:** Interactive Swagger documentation for the main endpoints, available at `/api-docs`.
 - **Centralized Error Handling:** Consistent JSON error responses with appropriate HTTP status codes.
 - **Automated Testing:** Backend integration tests using Jest and Supertest, and frontend component tests using Vitest and React Testing Library.
 - **Continuous Integration:** GitHub Actions validates backend tests and frontend build integrity.
@@ -198,8 +198,7 @@ The application uses seven relational database tables.
 - Only Admins and Managers can create and assign tasks.
 - A task must have an assignee before it can be marked Completed.
 - Employees can update only their own assigned tasks.
-- Employees cannot reopen completed tasks.
-- Only Managers and Admins can reopen completed tasks.
+- Task status follows an enforced lifecycle: Open → In Progress → Blocked or Completed. Blocked can only return to In Progress. A Completed task can only be reopened to Open, and only by a Manager or Admin.
 - Deactivated users cannot log in, access protected endpoints, or receive new assignments.
 - Employees cannot access tasks or comments outside their permitted scope.
 
@@ -207,7 +206,7 @@ The application uses seven relational database tables.
 
 ## API Documentation
 
-Interactive API documentation is available through Swagger UI.
+Interactive API documentation for the main endpoints is available through Swagger UI.
 
 **Live API Documentation:** http://13.207.117.100/api-docs
 
@@ -220,7 +219,7 @@ The API is organized into route groups for authentication, users, meetings, task
 ## Project Structure
 
 ```text
-Team Meeting And Action Tracker/
+team-meeting-action-tracker/
 │
 ├── .github/
 │   └── workflows/
@@ -265,6 +264,7 @@ Team Meeting And Action Tracker/
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
@@ -274,7 +274,7 @@ Team Meeting And Action Tracker/
 
 ### Prerequisites
 
-- Node.js 18 or later
+- Node.js 22 or later (the backend alone runs on 18, but 18 is out of support and the frontend tests need 22)
 - MySQL 8.0 or later
 - npm
 - Git
@@ -286,20 +286,19 @@ git clone https://github.com/tsnuhithreddy/team-meeting-action-tracker.git
 cd team-meeting-action-tracker
 ```
 
-### 2. Configure Environment Variables
-
-Create the required environment files using the provided examples.
-
-For the backend:
+### 2. Set Up the Backend and Database
 
 ```bash
 cd backend
 npm install
+copy .env.example .env      # Windows (use cp on macOS or Linux)
 ```
 
-Copy `.env.example` to `.env` and configure the database connection, JWT secret, and other required settings.
+Edit `backend/.env` and set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `JWT_SECRET`. Then create the database, tables and demo data:
 
-Initialize the database using the configured database settings and the provided schema and seed scripts.
+```bash
+node database/initDb.js
+```
 
 ### 3. Start the Backend
 
@@ -329,7 +328,7 @@ The application uses Docker Compose to run three services:
 - **backend:** Express.js REST API.
 - **frontend:** Nginx server hosting the React build and proxying API requests.
 
-Configure the root `.env` file using `.env.example`, then run:
+Create the root `.env` file from `.env.example` and set `MYSQL_ROOT_PASSWORD`, `DB_NAME` and `JWT_SECRET`, then run:
 
 ```bash
 docker compose up -d --build
@@ -346,6 +345,7 @@ Stop the services:
 ```bash
 docker compose down
 ```
+On older Docker installations, use `docker-compose` instead of `docker compose`. Compose also publishes ports 3306 and 5000 on the host, so keep those closed with a firewall on any public server.
 
 The MySQL database uses a named Docker volume for persistent data.
 
@@ -367,7 +367,7 @@ The test suites cover:
 - Authentication and token handling.
 - Meeting creation and role restrictions.
 - Meeting time and participant validation.
-- Task creation and status rules.
+- Task creation, assignee rules and employee status permissions.
 - Employee task access restrictions.
 - Task comments and access control.
 - Dashboard data.
@@ -375,7 +375,7 @@ The test suites cover:
 - Immediate revocation of existing tokens.
 - Health endpoint.
 
-The project reference records 46 backend integration tests.
+The backend suite currently contains 46 integration tests.
 
 ### Frontend Tests
 
@@ -386,7 +386,7 @@ cd frontend
 npm test
 ```
 
-The project reference records 12 frontend component tests.
+The frontend suite currently contains 12 component tests.
 
 ### Continuous Integration
 
@@ -428,7 +428,7 @@ The application is a portfolio project deployed on a single EC2 instance. The fo
 | Backend connects to MySQL as root | Create a least-privilege database user. |
 | No client-side router | Introduce React Router. |
 | Meeting participants cannot be changed after creation | Add participant-management functionality with transactions. |
-| Task status rules are not a complete state machine | Define and enforce a complete transition table. |
+| The task board lists every status even when the API will reject the move | Show only valid next statuses and add tests for the transition rules. |
 | Audit-log insertion logic is repeated | Extract a shared logging helper. |
 | Some queries can be optimized | Improve joins and reduce repeated database queries. |
 | Frontend tests are not in CI | Add a Vitest CI step. |
