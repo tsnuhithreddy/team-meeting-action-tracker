@@ -3,8 +3,12 @@ const meetingController = require('../controllers/meetingController');
 const { meetingRules, validate } = require('../validators/meetingValidator');
 const authenticateToken = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
+const { validateIdParam } = require('../middleware/paramMiddleware');
 
 const router = express.Router();
+
+// Reject non-numeric :id values (e.g. /tasks/abc) with a 400
+router.param('id', validateIdParam);
 
 // All meeting routes require a logged-in user
 router.use(authenticateToken);
